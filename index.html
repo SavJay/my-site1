@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Коллекция — личный каталог</title>
+<style>
+:root{
+ --bg:#f2efe7;--card:#fffdf8;--ink:#252c28;--muted:#777d72;--line:#e4dfd2;
+ --purple:#315b49;--purple2:#b18a4a;--mint:#e7eee6;--shadow:0 12px 30px #28372b0c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:252px;background:#243b32;color:#f5f0e5;border-right:1px solid #1d3029;padding:30px 19px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px;font:700 20px/1.2 Georgia,serif;letter-spacing:.1px}
+.brandmark{width:40px;height:40px;border-radius:50%;background:#c3a36a;display:grid;place-items:center;color:#243b32;font-size:21px;box-shadow:0 6px 16px #101e1938}
+.navlabel{font-size:10px;font-weight:800;color:#aab8a9;letter-spacing:1.6px;padding:0 12px;margin-bottom:-15px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:9px;background:transparent;color:#d0d9d0;text-align:left;margin:3px 0;transition:.18s}
+.nav button.active,.nav button:hover{background:#365346;color:#f0d7a4;font-weight:700}
+.nav .ico{width:20px;text-align:center;font-size:17px}
+.sidebottom{margin-top:auto;background:#304b3e;border:1px solid #496052;padding:16px;border-radius:12px;color:#c5d0c4;font-size:12px}
+.sidebottom b{display:inline-block;margin-top:5px;color:#f0d7a4}
+.main{flex:1;min-width:0;padding:31px clamp(18px,4vw,58px);max-width:1700px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px;padding-bottom:22px;border-bottom:1px solid #dcd6c8}
+.eyebrow{color:#8c7041;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.topbar h1{font: bold 34px/1.15 Georgia,"Times New Roman",serif;margin:6px 0 0;letter-spacing:-.7px;color:#26382f}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#e5e9dd;color:#315b49;font-weight:800;border:1px solid #cbd4c7}
+.role-select{border:1px solid var(--line);background:#fffdf8;border-radius:9px;padding:9px 12px;color:#555a70}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 19px;box-shadow:var(--shadow);border-top:3px solid #c3a36a}
+.stat small{color:var(--muted);font-weight:600}
+.stat strong{display:block;font: bold 30px/1.2 Georgia,serif;margin-top:8px;color:#2e493c}
+.stat-icon{float:right;width:36px;height:36px;border-radius:50%;background:#edf0e7;display:grid;place-items:center;color:#46634e}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.search{flex:1;min-width:210px;position:relative}
+.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid #ddd7ca;border-radius:9px;background:#fffdf8;outline:none}
+.search input:focus,.filter:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b9b84;box-shadow:0 0 0 3px #315b4912}
+.search span{position:absolute;left:14px;top:10px;color:#8b8b7e}
+.filter{padding:12px;border:1px solid #ddd7ca;border-radius:9px;background:#fffdf8;color:#555a70}
+.btn{padding:11px 16px;border-radius:9px;background:#315b49;color:#fffdf8;font-weight:700;box-shadow:0 5px 13px #315b4922}
+.btn:hover{background:#244536}
+.btn.secondary{background:#fffdf8;color:#315b49;border:1px solid #cbd4c7;box-shadow:none}
+.btn.danger{background:#fff0eb;color:#a84b3f;box-shadow:none}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:10px 0 14px}
+.sectionhead h2{font: bold 21px Georgia,serif;margin:0;color:#2b3c32}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.item{background:var(--card);border:1px solid #e3ddcf;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);transition:.2s}
+.item:hover{transform:translateY(-3px);box-shadow:0 15px 32px #28372b15;border-color:#c8b991}
+.cover{height:180px;background:linear-gradient(135deg,#e8e4d7,#f6f1e5);display:grid;place-items:center;position:relative;overflow:hidden;border-bottom:1px solid #e6dfd0}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .emoji{font-size:57px;filter:drop-shadow(0 8px 10px #0001)}
+.tag{position:absolute;top:12px;left:12px;background:#fdfbf3ed;padding:5px 10px;border:1px solid #e5dbc6;border-radius:6px;font-size:10px;font-weight:800;color:#765c2f;letter-spacing:.4px}
+.itembody{padding:16px}
+.itembody h3{font: bold 18px/1.25 Georgia,serif;margin:0 0 7px;color:#2c3d32}
+.itemmeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-top:13px;padding-top:10px;border-top:1px solid #eee9df}
+.itemfoot{border-top:1px solid var(--line);padding:11px 15px;display:flex;justify-content:space-between;align-items:center;background:#fcfaf4}
+.textbtn{background:none;color:#315b49;font-weight:700;font-size:13px;padding:5px}
+.empty{grid-column:1/-1;text-align:center;padding:55px 20px;background:#fffdf8;border:1px dashed #cfc6b4;border-radius:12px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font: bold 20px Georgia,serif;margin-bottom:5px}
+.view{display:none}.view.active{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:var(--shadow)}
+.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:13px}
+.table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.modalback{position:fixed;inset:0;background:#17231dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modalback.show{display:flex}
+.modal{background:#fffdf8;width:min(560px,100%);max-height:92vh;overflow:auto;border:1px solid #d9d0bd;border-radius:15px;padding:25px;box-shadow:0 25px 80px #1115}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modalhead h2{font: bold 24px Georgia,serif;margin:0;color:#2b3c32}
+.x{background:#eeece4;border-radius:8px;width:33px;height:33px;color:#59645b}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:#73786c;font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:1px solid #ddd7ca;border-radius:9px;padding:11px;outline:none;background:#fff}
+.field textarea{min-height:85px;resize:vertical}
+.modalactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.notice{padding:12px 14px;border-radius:9px;background:#edf1e9;color:#3e6049;font-size:13px;margin:12px 0}
+.historyrow{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.historyrow small{display:block;color:var(--muted);margin-top:3px}
+.categoryrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.toast{position:fixed;bottom:22px;right:22px;background:#243b32;color:#fffdf8;padding:12px 17px;border-radius:9px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateY(0)}
+.userline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.userline select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.authnote{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+ .app{display:block}.sidebar{width:100%;padding:14px;gap:12px;border-right:0;border-bottom:1px solid #1d3029}
+ .brand{padding:0}.nav{display:flex;overflow:auto;gap:4px}.navlabel,.sidebottom{display:none}
+ .nav button{white-space:nowrap;width:auto;padding:9px}.main{padding:20px 14px}
+ .topbar{align-items:flex-start}.topbar h1{font-size:27px}.profile{flex-direction:column;align-items:flex-end}
+ .grid{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:25px}
+ .formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}
+}
+</style></head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">✦</div> Архив коллекции<span style="color:#d8b879">.</span></div>
+ <div class="navlabel">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+ <nav class="nav">
+  <button class="active" data-view="catalog"><span class="ico">▦</span> Каталог</button>
+  <button data-view="categories"><span class="ico">◈</span> Категории</button>
+  <button data-view="history"><span class="ico">↺</span> История</button>
+  <button data-view="users" id="usersNav" style="display:none"><span class="ico">♙</span> Пользователи</button>
+ </nav>
+ <div class="sidebottom">Ваши находки — в одном месте.<br><b>Личный каталог коллекции</b></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div><div class="eyebrow">ЧАСТНОЕ СОБРАНИЕ · КАТАЛОГ</div><h1 id="pageTitle">Мой каталог</h1></div>
+ <div class="profile"><span class="muted" id="userBadge">Не выполнен вход</span><button class="btn secondary" id="authButton">Войти</button><button class="btn secondary" id="logoutButton" style="display:none">Выйти</button><div class="avatar" id="avatar">?</div></div></header>
+ <section class="stats">
+  <div class="stat"><span class="stat-icon">▣</span><small>Всего предметов</small><strong id="total">0</strong></div>
+  <div class="stat"><span class="stat-icon">◈</span><small>Категорий</small><strong id="catCount">0</strong></div>
+  <div class="stat"><span class="stat-icon">▤</span><small>С фотографиями</small><strong id="photoCount">0</strong></div>
+  <div class="stat"><span class="stat-icon">⌁</span><small>За последний год</small><strong id="recentCount">0</strong></div>
+ </section>
+ <section class="view active" id="catalog">
+  <div class="toolbar">
+   <div class="search"><span>⌕</span><input id="search" placeholder="Поиск по названию или описанию..."></div>
+   <select class="filter" id="catFilter"><option value="">Все категории</option></select>
+   <select class="filter" id="yearFilter"><option value="">Любой год</option></select>
+   <button class="btn" id="addBtn">＋ Добавить предмет</button>
+   <button class="btn secondary" id="exportBtn">↓ Экспорт CSV</button>
+  </div>
+  <div class="sectionhead"><h2>Предметы коллекции</h2><span class="muted" id="shownCount">0 предметов</span></div>
+  <div class="grid" id="items"></div>
+ </section>
+ <section class="view" id="categories"><div class="panel"><div class="sectionhead"><h2>Справочник категорий</h2><button class="btn" id="addCatBtn">＋ Новая категория</button></div><div id="categoryList"></div></div></section>
+ <section class="view" id="history"><div class="panel"><div class="sectionhead"><h2>История изменений</h2><span class="muted">Последние действия в каталоге</span></div><div id="historyList"></div></div></section>
+ <section class="view" id="users"><div class="panel"><div class="sectionhead"><h2>Управление пользователями</h2><span class="muted">Назначайте роли участникам каталога</span></div><div class="notice">Новые аккаунты получают роль «Гость». Администратор может назначить другую роль.</div><div id="usersList"></div></div></section>
+</main></div>
+<div class="modalback" id="itemModal"><div class="modal">
+ <div class="modalhead"><h2 id="modalTitle">Новый предмет</h2><button class="x" id="closeModal">✕</button></div>
+ <form id="itemForm"><input type="hidden" id="itemId">
+ <div class="formgrid">
+  <div class="field full"><label for="name">Название предмета *</label><input id="name" required placeholder="Например, Монета 1 рубль 1997 г."></div>
+  <div class="field"><label for="category">Категория *</label><select id="category" required></select></div>
+  <div class="field"><label for="year">Год выпуска / издания</label><input id="year" type="number" min="0" max="2100" placeholder="1997"></div>
+  <div class="field full"><label for="description">Описание и характеристики</label><textarea id="description" placeholder="Состояние, материал, автор, особенности..."></textarea></div>
+  <div class="field full"><label for="photo">Фотография предмета</label><input id="photo" type="file" accept="image/*"><small class="muted">Изображение хранится в этом браузере.</small></div>
+  <div class="field"><label for="status">Статус</label><select id="status"><option>В коллекции</option><option>Продан</option><option>Обменян</option></select></div>
+ </div><div class="modalactions"><button type="button" class="btn secondary" id="cancelModal">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+ </form></div></div>
+<div class="modalback" id="detailModal"><div class="modal"><div class="modalhead"><h2>Карточка предмета</h2><button class="x" id="closeDetail">✕</button></div><div id="detailBody"></div></div></div>
+<div class="modalback show" id="authModal"><div class="modal">
+ <div class="modalhead"><h2 id="authTitle">Вход в коллекцию</h2></div>
+ <div class="notice" id="authHint">Войдите или создайте аккаунт. Первый зарегистрированный пользователь станет администратором.</div>
+ <form id="authForm"><div class="formgrid">
+ <div class="field full"><label>Имя пользователя</label><input id="authName" required minlength="3" autocomplete="username" placeholder="Например, collector"></div>
+ <div class="field full"><label>Пароль</label><input id="authPassword" type="password" required minlength="4" autocomplete="current-password" placeholder="Не менее 4 символов"></div>
+ </div><div class="modalactions"><button type="button" class="btn secondary" id="toggleAuth">Создать аккаунт</button><button class="btn" type="submit" id="authSubmit">Войти</button></div></form>
+ </div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='collection_site_v1';
+const seed=[
+{id:1,name:'Монета 1 рубль',category:'Монеты',year:1997,description:'Памятная монета. Сохранность хорошая.',status:'В коллекции',emoji:'🪙',created:Date.now()},
+{id:2,name:'Собрание рассказов',category:'Книги',year:1986,description:'Книга в твёрдом переплёте, хорошее состояние.',status:'В коллекции',emoji:'📚',created:Date.now()},
+{id:3,name:'Виниловая пластинка',category:'Диски',year:1978,description:'Виниловая пластинка из личной коллекции.',status:'В коллекции',emoji:'💿',created:Date.now()},
+{id:4,name:'Старинная монета',category:'Монеты',year:1869,description:'Экземпляр с исторической ценностью.',status:'В коллекции',emoji:'🪙',created:Date.now()}
+];
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{items:seed,categories:['Книги','Монеты','Диски'],history:[],users:[]};
+data.users=data.users||[];data.history=data.history||[];
+let currentUser=null,role='guest',authMode='login',currentView='catalog';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function log(action){data.history.unshift({action,time:new Date().toLocaleString('ru-RU')});data.history=data.history.slice(0,100);save();renderHistory();}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300);}
+function canAdd(){return role==='owner'||role==='admin';}
+function canEdit(){return role==='owner'||role==='archivist'||role==='admin';}
+function canDelete(){return role==='admin'||role==='owner';}
+function canExport(){return role==='owner'||role==='admin';}
+function updateRole(){role=currentUser?.role||'guest';$('addBtn').style.display=canAdd()?'':'none';$('exportBtn').style.display=canExport()?'':'none';$('addCatBtn').style.display=role==='admin'||role==='owner'?'':'none';$('usersNav').style.display=role==='admin'?'':'none';$('userBadge').textContent=currentUser?currentUser.name+' · '+roleName(role):'Не выполнен вход';$('avatar').textContent=currentUser?(currentUser.name[0]||'?').toUpperCase():'?';$('authButton').style.display=currentUser?'none':'';$('logoutButton').style.display=currentUser?'':'none';render();} 
+function roleName(r){return {admin:'Администратор',owner:'Владелец коллекции',archivist:'Архивариус',guest:'Гость'}[r]||'Гость';}
+function renderUsers(){if(role!=='admin')return;$('usersList').innerHTML=data.users.map(u=>`<div class="userline"><div><b>${esc(u.name)}</b><div class="muted">${roleName(u.role)}</div></div><select aria-label="Роль пользователя" onchange="changeUserRole('${u.id}',this.value)" ${u.id===currentUser.id?'disabled':''}><option value="guest" ${u.role==='guest'?'selected':''}>Гость</option><option value="owner" ${u.role==='owner'?'selected':''}>Владелец коллекции</option><option value="archivist" ${u.role==='archivist'?'selected':''}>Архивариус</option><option value="admin" ${u.role==='admin'?'selected':''}>Администратор</option></select></div>`).join('')||'<p class="muted">Пользователей пока нет.</p>';}
+window.changeUserRole=(id,newRole)=>{if(role!=='admin')return;let u=data.users.find(x=>x.id===id);if(!u)return;u.role=newRole;log('Администратор изменил роль пользователя «'+u.name+'» на «'+roleName(newRole)+'»');renderUsers();updateRole();toast('Роль пользователя изменена');};
+function renderStats(){$('total').textContent=data.items.length;$('catCount').textContent=data.categories.length;$('photoCount').textContent=data.items.filter(x=>x.photo).length;$('recentCount').textContent=data.items.filter(x=>Date.now()-x.created<31536000000).length;}
+function renderFilters(){let cats=$('catFilter').value,years=$('yearFilter').value;$('catFilter').innerHTML='<option value="">Все категории</option>'+data.categories.map(c=>`<option>${esc(c)}</option>`).join('');$('catFilter').value=cats;$('category').innerHTML=data.categories.map(c=>`<option>${esc(c)}</option>`).join('');let ys=[...new Set(data.items.map(x=>x.year).filter(Boolean))].sort((a,b)=>b-a);$('yearFilter').innerHTML='<option value="">Любой год</option>'+ys.map(y=>`<option>${y}</option>`).join('');$('yearFilter').value=years;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderItems(){let q=$('search').value.toLowerCase(),cat=$('catFilter').value,year=$('yearFilter').value;let arr=data.items.filter(x=>(!q||(x.name+' '+x.description).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!year||String(x.year)===year));$('shownCount').textContent=arr.length+' предметов';$('items').innerHTML=arr.length?arr.map(x=>`<article class="item"><div class="cover">${x.photo?`<img src="${x.photo}" alt="">`:`<span class="emoji">${x.emoji||'✦'}</span>`}<span class="tag">${esc(x.category)}</span></div><div class="itembody"><h3>${esc(x.name)}</h3><div class="muted">${esc(x.description||'Описание не добавлено')}</div><div class="itemmeta"><span>Год: ${x.year||'не указан'}</span><span>${esc(x.status||'В коллекции')}</span></div></div><div class="itemfoot"><button class="textbtn" onclick="showDetail(${x.id})">Подробнее →</button><span>${canEdit()?`<button class="textbtn" onclick="editItem(${x.id})">Изменить</button>`:''}${canDelete()?`<button class="textbtn" style="color:#d34b58" onclick="deleteItem(${x.id})">Удалить</button>`:''}</span></div></article>`).join(''):'<div class="empty"><b>Ничего не найдено</b>Попробуйте изменить параметры поиска или добавьте первый предмет.</div>';}
+function renderCategories(){$('categoryList').innerHTML=data.categories.map(c=>`<div class="categoryrow"><b>◈ ${esc(c)}</b><span>${data.items.filter(x=>x.category===c).length} предметов ${role==='owner'||role==='admin'?`<button class="textbtn" onclick="renameCat('${esc(c).replace(/'/g,"&#39;")}')">Переименовать</button><button class="textbtn" style="color:#d34b58" onclick="deleteCat('${esc(c).replace(/'/g,"&#39;")}')">Удалить</button>`:''}</span></div>`).join('')||'<p class="muted">Категорий пока нет.</p>';}
+function renderHistory(){$('historyList').innerHTML=data.history.length?data.history.map(h=>`<div class="historyrow">↳ ${esc(h.action)}<small>${esc(h.time)}</small></div>`).join(''):'<p class="muted">История пока пуста. Здесь будут отображаться добавления, изменения и удаления.</p>';}
+function render(){renderStats();renderFilters();renderItems();renderCategories();renderHistory();renderUsers();}
+function switchView(v){currentView=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent={catalog:'Мой каталог',categories:'Категории',history:'История изменений',users:'Пользователи'}[v];}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+['search','catFilter','yearFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderItems));
+function openItemModal(item){if(item&&!canEdit())return; if(!item&&!canAdd())return; $('itemForm').reset();$('itemId').value=item?.id||'';$('modalTitle').textContent=item?'Редактировать предмет':'Новый предмет';$('name').value=item?.name||'';$('category').value=item?.category||data.categories[0]||'';$('year').value=item?.year||'';$('description').value=item?.description||'';$('status').value=item?.status||'В коллекции';$('itemModal').classList.add('show');}
+$('addBtn').onclick=()=>openItemModal();$('closeModal').onclick=$('cancelModal').onclick=()=>$('itemModal').classList.remove('show');
+$('itemForm').onsubmit=async e=>{e.preventDefault();let id=$('itemId').value,old=data.items.find(x=>x.id==id),file=$('photo').files[0],photo=old?.photo||'';if(file){photo=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});}
+let obj={id:old?.id||Date.now(),name:$('name').value.trim(),category:$('category').value,year:$('year').value?Number($('year').value):'',description:$('description').value.trim(),status:$('status').value,photo,emoji:old?.emoji||'✦',created:old?.created||Date.now(),updated:Date.now()};if(old){data.items=data.items.map(x=>x.id===old.id?obj:x);log('Изменена карточка «'+obj.name+'»');}else{data.items.unshift(obj);log('Добавлен предмет «'+obj.name+'»');}$('itemModal').classList.remove('show');save();render();toast('Изменения сохранены');};
+window.editItem=id=>openItemModal(data.items.find(x=>x.id===id));
+window.deleteItem=id=>{let x=data.items.find(i=>i.id===id);if(!x||!canDelete())return;if(confirm('Удалить предмет «'+x.name+'»?')){data.items=data.items.filter(i=>i.id!==id);log('Удалён предмет «'+x.name+'»');render();toast('Предмет удалён');}};
+window.showDetail=id=>{let x=data.items.find(i=>i.id===id);$('detailBody').innerHTML=`${x.photo?`<img src="${x.photo}" style="width:100%;max-height:240px;object-fit:cover;border-radius:13px;margin-bottom:14px">`:`<div class="cover" style="border-radius:13px;margin-bottom:14px"><span class="emoji">${x.emoji||'✦'}</span></div>`}<div class="eyebrow">${esc(x.category)}</div><h2>${esc(x.name)}</h2><p class="muted">Год: ${x.year||'не указан'} · Статус: ${esc(x.status||'В коллекции')}</p><p>${esc(x.description||'Описание не добавлено')}</p>${canEdit()?`<button class="btn" onclick="document.getElementById('detailModal').classList.remove('show');editItem(${x.id})">Редактировать</button>`:''}`;$('detailModal').classList.add('show');};
+$('closeDetail').onclick=()=>$('detailModal').classList.remove('show');
+$('addCatBtn').onclick=()=>{if(!(role==='owner'||role==='admin'))return;let c=prompt('Название новой категории:');if(c&&c.trim()&&!data.categories.includes(c.trim())){data.categories.push(c.trim());log('Добавлена категория «'+c.trim()+'»');render();toast('Категория добавлена');}};
+window.renameCat=old=>{let n=prompt('Новое название категории:',old);if(n&&n.trim()&&n.trim()!==old){data.categories=data.categories.map(c=>c===old?n.trim():c);data.items.forEach(x=>{if(x.category===old)x.category=n.trim()});log('Переименована категория «'+old+'»');render();}};
+window.deleteCat=c=>{if(data.items.some(x=>x.category===c)){alert('Нельзя удалить категорию, пока в ней есть предметы. Сначала переместите их в другую категорию.');return;}if(confirm('Удалить категорию «'+c+'»?')){data.categories=data.categories.filter(x=>x!==c);log('Удалена категория «'+c+'»');render();}};
+$('exportBtn').onclick=()=>{if(!canExport())return;let rows=[['Название','Категория','Год выпуска/издания','Описание','Статус','Дата добавления','Дата изменения'],...data.items.map(x=>[x.name,x.category,x.year,x.description,x.status,new Date(x.created).toLocaleString('ru-RU'),x.updated?new Date(x.updated).toLocaleString('ru-RU'):''])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='моя_коллекция.csv';a.click();URL.revokeObjectURL(a.href);log('Экспортирован каталог в CSV');toast('Файл CSV подготовлен');};
+
+function openAuth(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Вход в коллекцию':'Регистрация';$('authSubmit').textContent=mode==='login'?'Войти':'Зарегистрироваться';$('toggleAuth').textContent=mode==='login'?'Создать аккаунт':'Уже есть аккаунт? Войти';$('authHint').textContent=data.users.length?'Войдите в свой аккаунт.':'Первый зарегистрированный пользователь станет администратором каталога.';$('authModal').classList.add('show');}
+$('toggleAuth').onclick=()=>openAuth(authMode==='login'?'register':'login');
+$('authButton').onclick=()=>openAuth('login');
+$('logoutButton').onclick=()=>{currentUser=null;updateRole();openAuth('login');toast('Вы вышли из аккаунта');};
+$('authForm').onsubmit=e=>{e.preventDefault();let name=$('authName').value.trim(),password=$('authPassword').value;if(authMode==='register'){if(data.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){toast('Такое имя уже занято');return;}let first=data.users.length===0;let u={id:String(Date.now()),name,password,role:first?'admin':'guest'};data.users.push(u);currentUser=u;save();$('authModal').classList.remove('show');updateRole();log('Зарегистрирован пользователь «'+name+'»; назначена роль «'+roleName(u.role)+'»');toast(first?'Вы зарегистрированы как администратор':'Регистрация завершена. Ваша роль — Гость');}else{let u=data.users.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.password===password);if(!u){toast('Неверное имя пользователя или пароль');return;}currentUser=u;$('authModal').classList.remove('show');updateRole();toast('Добро пожаловать, '+u.name+'!');}};
+if(data.users.length===0){openAuth('register');}else{openAuth('login');}
+render();updateRole();
+
+</script></body></html>
