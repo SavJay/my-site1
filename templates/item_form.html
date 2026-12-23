@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block heading %}{{ 'Новый предмет' if not item else 'Редактирование карточки' }}{% endblock %}
+{% block content %}<section class="form-card"><form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Название предмета *<input name="title" required maxlength="180" value="{{ item.title if item else '' }}"></label>
+<label>Категория *<select name="category_id" required>{% for c in categories %}<option value="{{ c.category_id }}" {% if item and item.category_id==c.category_id %}selected{% endif %}>{{ c.category_name }}</option>{% endfor %}</select></label>
+<label>Год выпуска / издания<input type="number" name="year" min="0" max="2100" value="{{ item.year if item and item.year else '' }}"></label>
+<label>Описание и характеристики<textarea name="description" rows="5">{{ item.description if item else '' }}</textarea></label>
+{% if item %}<label>Статус<select name="status">{% for st in ['В коллекции','Продан','Обменян'] %}<option {% if item.status==st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></label>{% endif %}
+<label>Фотография предмета (JPG, PNG, WEBP; до 5 МБ)<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp"></label>
+<button class="btn">{{ 'Сохранить предмет' if not item else 'Сохранить изменения' }}</button> <a class="btn btn-light" href="{{ url_for('index') }}">Отмена</a></form></section>{% endblock %}

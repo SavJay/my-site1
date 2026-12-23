@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block heading %}История изменений{% endblock %}{% block content %}
+<section class="form-card"><h2>Журнал действий</h2>{% for h in rows %}<div class="history-row"><b>{{ h.change_description }}</b><span>{{ h.user.login if h.user else 'Система' }} · {{ h.changed_at.strftime('%d.%m.%Y %H:%M') }}</span>{% if h.field_name %}<p>{{ h.field_name }}: «{{ h.old_value or '—' }}» → «{{ h.new_value or '—' }}»</p>{% endif %}</div>{% else %}<p class="muted">Записей пока нет.</p>{% endfor %}</section>{% endblock %}

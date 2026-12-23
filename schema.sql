@@ -1,0 +1,3 @@
+-- COLLECTOR online: PostgreSQL schema is created by SQLAlchemy on first deploy.
+-- Seven main logical tables: Users, Roles, User_Roles, Categories, Items, Photos, Change_History.
+-- Use `flask --app app init-db` to create the tables and seed roles/categories.

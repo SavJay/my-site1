@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}COLLECTOR — электронный архив{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><div class="layout">
+<aside class="sidebar"><a class="brand" href="{{ url_for('index') }}"><span class="brandmark">✦</span><span>COLLECTOR<small>ЭЛЕКТРОННЫЙ АРХИВ</small></span></a>
+<div class="navtitle">РАБОЧЕЕ ПРОСТРАНСТВО</div><nav>
+<a href="{{ url_for('index') }}">▦ Каталог</a>
+{% if current_user.is_authenticated and current_user.role in ['owner','admin'] %}<a href="{{ url_for('categories') }}">◈ Категории</a>{% endif %}
+{% if current_user.is_authenticated and current_user.role in ['owner','archivist','admin'] %}<a href="{{ url_for('history') }}">↺ История изменений</a>{% endif %}
+{% if current_user.is_authenticated and current_user.role == 'admin' %}<a href="{{ url_for('users') }}">♙ Пользователи</a>{% endif %}
+</nav><div class="side-note">Ваше собрание в порядке.<b>Каталог коллекции</b></div></aside>
+<main class="main"><header class="topbar"><div><div class="eyebrow">ЧАСТНОЕ СОБРАНИЕ · КАТАЛОГ</div><h1>{% block heading %}Коллекция{% endblock %}</h1></div>
+<div class="account">{% if current_user.is_authenticated %}<span class="account-name">{{ current_user.login }}<small>{{ current_user.role_label }}</small></span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light">Выйти</button></form>{% else %}<a class="btn btn-light" href="{{ url_for('login') }}">Войти</a><a class="btn" href="{{ url_for('register') }}">Регистрация</a>{% endif %}</div></header>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="messages">{% for category,message in messages %}<div class="message {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}</main></div></body></html>
