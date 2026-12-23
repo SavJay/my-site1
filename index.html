@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#243b32">
+  <title>COLLECTOR — каталог коллекции</title>
+  <link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brandmark">✧</span><span>COLLECTOR<small>ЛИЧНЫЙ МУЗЕЙ</small></span></a>
+    <div><div class="navtitle">КОЛЛЕКЦИЯ</div><nav>
+      <a href="#" data-page="catalog">⌂ Каталог</a>
+      <a href="#" data-page="categories" class="role-owner">▦ Категории</a>
+      <a href="#" data-page="history" class="role-history">◷ История</a>
+      <a href="#" data-page="users" class="role-admin">♙ Пользователи</a>
+    </nav></div>
+    <div class="side-note">Ваше собрание —<b>ваша история.</b><span>Храните и изучайте коллекцию в одном месте.</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">ЦИФРОВОЙ АРХИВ</div><h1 id="pageTitle">Каталог коллекции</h1></div>
+      <div class="account"><div class="account-name" id="accountName">Гость<small id="accountRole">Только просмотр</small></div>
+        <button class="btn btn-light" id="authButton">Войти</button><button class="btn btn-light" id="logoutButton" hidden>Выйти</button></div>
+    </header>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <section id="appContent"><div class="empty">Загрузка каталога…</div></section>
+  </main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><h2 id="modalTitle"></h2><div id="modalBody"></div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script><script src="./app.js"></script>
+</body></html>
