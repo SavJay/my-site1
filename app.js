@@ -124,14 +124,24 @@ function exportCsv(){
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="collector_catalog.csv";a.click();URL.revokeObjectURL(url);
 }
-function authForm(mode){
- modal(mode==="register"?"Создание аккаунта":"Вход в COLLECTOR",`<form id="authForm">${mode==="register"?'<label>Имя пользователя<input name="username" required minlength="3" maxlength="64"></label>':""}<label>Email<input name="email" type="email" required autocomplete="email"></label><label>Пароль<input name="password" type="password" required minlength="8" autocomplete="${mode==="register"?"new-password":"current-password"}"></label><div class="modal-actions"><button class="btn">${mode==="register"?"Зарегистрироваться":"Войти"}</button><button type="button" class="btn btn-light" id="switchAuth">${mode==="register"?"Уже есть аккаунт? Войти":"Создать аккаунт"}</button></div></form>`);
- $("#switchAuth").onclick=()=>authForm(mode==="register"?"login":"register");
- $("#authForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),email=f.get("email"),password=f.get("password");let r;
- if(mode==="register")r=await sb.auth.signUp({email,password,options:{data:{username:f.get("username").trim()}}});else r=await sb.auth.signInWithPassword({email,password});
- if(r.error)return msg(r.error.message,true);closeModal();if(mode==="register"&&!r.data.session)msg("Аккаунт создан. Проверьте почту и подтвердите email, если подтверждение включено в Supabase.");else msg(mode==="register"?"Аккаунт создан. Назначена роль «Гость».":"Вы вошли.");await loadProfile();await loadData();render();
- };
-}
+do $$
+begin
+  if exists (
+    select 1
+    from public.profiles
+    group by lower(btrim(username))
+    having count(*) > 1
+  ) then
+    raise exception 'В profiles найдены повторяющиеся логины. Исправьте их перед миграцией.';
+  end if;
+end $$;
+
+create unique index if not exists profiles_username_unique_ci
+  on public.profiles (lower(btrim(username)));
+
+alter table public.profiles
+  add constraint profiles_username_length_check
+  check (char_length(btrim(username)) between 3 and 64);
 $("#authButton").onclick=()=>{if(!sb)return msg("Сначала настройте Supabase.",true);authForm("login")};
 $("#logoutButton").onclick=async()=>{await sb.auth.signOut();state.user=null;state.profile=null;await loadData();go("catalog");msg("Вы вышли из аккаунта.")};
 $("#modalClose").onclick=closeModal;$("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
